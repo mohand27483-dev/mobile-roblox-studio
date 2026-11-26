@@ -71,14 +71,8 @@
     </div>
     <div id="props-empty" class="empty-state">اختر مجسماً لتعديل خصائصه</div>
     <div id="props-form" class="props-form hidden">
-      <label class="field">
-        <span>Name</span>
-        <input id="prop-name" type="text" />
-      </label>
-      <label class="field row">
-        <span>Color</span>
-        <input id="prop-color" type="color" />
-      </label>
+      <label class="field"><span>Name</span><input id="prop-name" type="text" /></label>
+      <label class="field row"><span>Color</span><input id="prop-color" type="color" /></label>
       <div class="field">
         <span>Position (X / Y / Z)</span>
         <div class="vec3">
@@ -99,14 +93,8 @@
         <span>Transparency (<b id="prop-trans-val">0</b>)</span>
         <input id="prop-transparency" type="range" min="0" max="1" step="0.05" value="0" />
       </label>
-      <label class="field row">
-        <span>Anchored</span>
-        <input id="prop-anchored" type="checkbox" checked />
-      </label>
-      <label class="field row">
-        <span>CanCollide</span>
-        <input id="prop-cancollide" type="checkbox" checked />
-      </label>
+      <label class="field row"><span>Anchored</span><input id="prop-anchored" type="checkbox" checked /></label>
+      <label class="field row"><span>CanCollide</span><input id="prop-cancollide" type="checkbox" checked /></label>
     </div>
   </aside>
 
@@ -137,25 +125,33 @@
   <section id="modal-cloud" class="modal hidden">
     <div class="modal-card">
       <div class="drawer-header">
-        <span>roblox cloud.</span>
+        <span>roblox account.</span>
         <button class="close-btn" data-close="modal-cloud">×</button>
       </div>
       <div class="props-form">
-        <label class="field">
-          <span>Universe ID</span>
-          <input id="cloud-universe" type="text" placeholder="مثال: 1234567890" />
+        <div class="field">
+          <span>ربط حساب روبلوكس (Username)</span>
+          <div class="inline-row">
+            <input id="cloud-username" type="text" placeholder="اكتب اسم حسابك في روبلوكس" />
+            <button id="btn-link-account" class="btn accent">ربط</button>
+          </div>
+        </div>
+        <div id="account-badge" class="account-badge hidden"></div>
+        <label id="games-picker-wrap" class="field hidden">
+          <span>اختر لعبتك لتعديلها (تعبئة تلقائية)</span>
+          <select id="cloud-games-select" class="select-input"></select>
         </label>
+        <div class="vec2">
+          <label class="field"><span>Universe ID</span><input id="cloud-universe" type="text" placeholder="تلقائي أو يدوي" /></label>
+          <label class="field"><span>Place ID</span><input id="cloud-place" type="text" placeholder="تلقائي أو يدوي" /></label>
+        </div>
         <label class="field">
-          <span>Place ID</span>
-          <input id="cloud-place" type="text" placeholder="مثال: 9876543210" />
-        </label>
-        <label class="field">
-          <span>Open Cloud API Key</span>
-          <input id="cloud-apikey" type="password" placeholder="مفتاح API بصلاحية universe-places:write" />
+          <span>Open Cloud API Key (للحفظ المباشر)</span>
+          <input id="cloud-apikey" type="password" placeholder="صلاحية universe-places:write" />
         </label>
         <div class="cloud-actions">
-          <button id="btn-publish-roblox" class="btn accent full-btn">نشر الماب على روبلوكس</button>
-          <button id="btn-play-roblox" class="btn full-btn">تشغيل الماب في تطبيق روبلوكس</button>
+          <button id="btn-publish-roblox" class="btn accent full-btn">حفظ ونشر التعديلات على روبلوكس</button>
+          <button id="btn-play-roblox" class="btn full-btn">تجربة الماب في تطبيق روبلوكس</button>
         </div>
         <div id="cloud-status" class="status-box"></div>
       </div>

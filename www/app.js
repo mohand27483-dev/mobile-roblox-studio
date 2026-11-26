@@ -532,3 +532,69 @@ function animate() {
   renderer.render(scene, camera);
 }
 animate();
+// ربط حساب روبلوكس وجلب ألعاب الحساب تلقائياً
+const cloudUsername = document.getElementById('cloud-username');
+const accountBadge = document.getElementById('account-badge');
+const gamesWrap = document.getElementById('games-picker-wrap');
+const gamesSelect = document.getElementById('cloud-games-select');
+let linkedGames = [];
+
+try {
+  const savedCloud = JSON.parse(localStorage.getItem('studio_cloud_v1') || '{}');
+  if (savedCloud.username && cloudUsername) cloudUsername.value = savedCloud.username;
+} catch {}
+
+document.getElementById('btn-link-account')?.addEventListener('click', async () => {
+  const uname = cloudUsername.value.trim();
+  if (!uname) {
+    cloudStatus.textContent = 'اكتب اسم حسابك في روبلوكس أولاً';
+    return;
+  }
+  cloudStatus.textContent = 'جاري ربط الحساب وجلب ألعابك...';
+  try {
+    const uRes = await fetch('https://users.roblox.com/v1/usernames/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usernames: [uname], excludeBannedUsers: false })
+    });
+    const uData = await uRes.json();
+    const user = uData.data && uData.data[0];
+    if (!user) throw new Error('لم يتم العثور على هذا الحساب');
+
+    accountBadge.textContent = `تم الربط بالحساب: ${user.displayName} (@${user.name}) — ID: ${user.id}`;
+    accountBadge.classList.remove('hidden');
+
+    const prev = JSON.parse(localStorage.getItem('studio_cloud_v1') || '{}');
+    localStorage.setItem('studio_cloud_v1', JSON.stringify({ ...prev, username: user.name }));
+
+    const gRes = await fetch(`https://games.roblox.com/v2/users/${user.id}/games?limit=50`);
+    const gData = await gRes.json();
+    linkedGames = gData.data || [];
+
+    gamesSelect.innerHTML = '';
+    if (linkedGames.length > 0) {
+      linkedGames.forEach((g, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${g.name} (Place: ${g.rootPlace?.id || ''})`;
+        gamesSelect.appendChild(opt);
+      });
+      gamesWrap.classList.remove('hidden');
+      cloudUniverse.value = linkedGames[0].id || '';
+      cloudPlace.value = linkedGames[0].rootPlace?.id || '';
+      cloudStatus.textContent = `تم جلب ${linkedGames.length} لعبة بنجاح، أضف API Key واضغط حفظ ونشر`;
+    } else {
+      gamesWrap.classList.add('hidden');
+      cloudStatus.textContent = 'تم ربط الحساب، لكن لا توجد ألعاب عامة. أدخل Universe ID وPlace ID يدوياً';
+    }
+  } catch (err) {
+    cloudStatus.textContent = `تعذّر الربط: ${err.message}`;
+  }
+});
+
+gamesSelect?.addEventListener('change', () => {
+  const g = linkedGames[Number(gamesSelect.value)];
+  if (!g) return;
+  cloudUniverse.value = g.id || '';
+  cloudPlace.value = g.rootPlace?.id || '';
+});
