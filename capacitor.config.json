@@ -1,0 +1,10 @@
+{
+  "appId": "com.mobilestudio.roblox",
+  "appName": "studio.",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

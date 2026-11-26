@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>studio.</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">studio.</div>
+    <div class="tool-group">
+      <button id="btn-add-block" class="btn">+ Block</button>
+      <button id="btn-add-sphere" class="btn">+ Ball</button>
+      <button id="btn-add-cylinder" class="btn">+ Cyl</button>
+    </div>
+    <div class="tool-group">
+      <button id="btn-toggle-explorer" class="btn">Explorer</button>
+      <button id="btn-toggle-props" class="btn">Props</button>
+      <button id="btn-open-cloud" class="btn accent">Roblox</button>
+      <button id="btn-export" class="btn">.rbxlx</button>
+    </div>
+  </header>
+
+  <main id="viewport"></main>
+
+  <nav class="bottombar">
+    <button id="btn-mode-select" class="tool-btn active">Select</button>
+    <button id="btn-mode-translate" class="tool-btn">Move</button>
+    <button id="btn-mode-rotate" class="tool-btn">Rotate</button>
+    <button id="btn-mode-scale" class="tool-btn">Scale</button>
+    <span class="divider"></span>
+    <button id="btn-snap" class="tool-btn active">Snap: 1</button>
+    <button id="btn-duplicate" class="tool-btn">Clone</button>
+    <button id="btn-save" class="tool-btn">Save</button>
+    <button id="btn-delete" class="tool-btn danger">Del</button>
+  </nav>
+
+  <aside id="panel-explorer" class="drawer left hidden">
+    <div class="drawer-header">
+      <span>explorer.</span>
+      <button class="close-btn" data-close="panel-explorer">×</button>
+    </div>
+    <div class="tree-section">
+      <div class="tree-root">Workspace</div>
+      <ul id="explorer-list" class="explorer-list"></ul>
+    </div>
+    <div class="tree-section">
+      <div class="tree-root row-between">
+        <span>ServerScriptService</span>
+        <button id="btn-add-script" class="mini-btn">+ Script</button>
+      </div>
+      <ul id="scripts-list" class="explorer-list"></ul>
+    </div>
+  </aside>
+
+  <aside id="panel-props" class="drawer right hidden">
+    <div class="drawer-header">
+      <span>properties.</span>
+      <button class="close-btn" data-close="panel-props">×</button>
+    </div>
+    <div id="props-empty" class="empty-state">اختر مجسماً لتعديل خصائصه</div>
+    <div id="props-form" class="props-form hidden">
+      <label class="field">
+        <span>Name</span>
+        <input id="prop-name" type="text" />
+      </label>
+      <label class="field row">
+        <span>Color</span>
+        <input id="prop-color" type="color" />
+      </label>
+      <div class="field">
+        <span>Position (X / Y / Z)</span>
+        <div class="vec3">
+          <input id="prop-px" type="number" step="0.5" />
+          <input id="prop-py" type="number" step="0.5" />
+          <input id="prop-pz" type="number" step="0.5" />
+        </div>
+      </div>
+      <div class="field">
+        <span>Size (X / Y / Z)</span>
+        <div class="vec3">
+          <input id="prop-sx" type="number" step="0.5" min="0.1" />
+          <input id="prop-sy" type="number" step="0.5" min="0.1" />
+          <input id="prop-sz" type="number" step="0.5" min="0.1" />
+        </div>
+      </div>
+      <label class="field">
+        <span>Transparency (<b id="prop-trans-val">0</b>)</span>
+        <input id="prop-transparency" type="range" min="0" max="1" step="0.05" value="0" />
+      </label>
+      <label class="field row">
+        <span>Anchored</span>
+        <input id="prop-anchored" type="checkbox" checked />
+      </label>
+      <label class="field row">
+        <span>CanCollide</span>
+        <input id="prop-cancollide" type="checkbox" checked />
+      </label>
+    </div>
+  </aside>
+
+  <section id="modal-script" class="modal hidden">
+    <div class="modal-card full">
+      <div class="drawer-header">
+        <input id="script-name-input" class="script-title-input" type="text" placeholder="ScriptName" />
+        <div class="tool-group">
+          <button id="btn-delete-script" class="btn danger-btn">حذف</button>
+          <button id="btn-save-script" class="btn accent">حفظ</button>
+          <button class="close-btn" data-close="modal-script">×</button>
+        </div>
+      </div>
+      <div class="quick-keys">
+        <button data-insert="local ">local</button>
+        <button data-insert="function()&#10;&#10;end">func</button>
+        <button data-insert="game.Workspace.">Workspace</button>
+        <button data-insert="task.wait(1)">wait</button>
+        <button data-insert="print(&quot;&quot;)">print</button>
+        <button data-insert="()">()</button>
+        <button data-insert="{}">{}</button>
+        <button data-insert="  ">Tab</button>
+      </div>
+      <textarea id="script-code-input" class="code-area" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    </div>
+  </section>
+
+  <section id="modal-cloud" class="modal hidden">
+    <div class="modal-card">
+      <div class="drawer-header">
+        <span>roblox cloud.</span>
+        <button class="close-btn" data-close="modal-cloud">×</button>
+      </div>
+      <div class="props-form">
+        <label class="field">
+          <span>Universe ID</span>
+          <input id="cloud-universe" type="text" placeholder="مثال: 1234567890" />
+        </label>
+        <label class="field">
+          <span>Place ID</span>
+          <input id="cloud-place" type="text" placeholder="مثال: 9876543210" />
+        </label>
+        <label class="field">
+          <span>Open Cloud API Key</span>
+          <input id="cloud-apikey" type="password" placeholder="مفتاح API بصلاحية universe-places:write" />
+        </label>
+        <div class="cloud-actions">
+          <button id="btn-publish-roblox" class="btn accent full-btn">نشر الماب على روبلوكس</button>
+          <button id="btn-play-roblox" class="btn full-btn">تشغيل الماب في تطبيق روبلوكس</button>
+        </div>
+        <div id="cloud-status" class="status-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

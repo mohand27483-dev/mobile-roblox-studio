@@ -1,0 +1,11 @@
+{
+  "appName": "studio.",
+  "defaultSnap": true,
+  "gridSize": 1,
+  "rotationSnapDeg": 15,
+  "roblox": {
+    "universeId": "",
+    "placeId": "",
+    "apiKey": ""
+  }
+}
